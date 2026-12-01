@@ -13,30 +13,24 @@
 <div class="layout">
   <section class="panel">
     <h2 class="subhead">Item</h2>
-    <% summary.forEach((field) => { %>
-      <div class="breakdown-row">
-        <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
-        <span><%= field.value %></span>
-      </div>
-    <% }) %>
+    <%- include('partials/field-rows', { rows: summary }) %>
+    <h2 class="subhead">Sales description</h2>
     <% if (item.description) { %>
-      <h2 class="subhead">Sales description</h2>
       <div class="copy-card desc-card"><span class="text"><%= item.description %></span></div>
+    <% } else { %>
+      <div class="breakdown-row"><span class="muted">—</span></div>
     <% } %>
+    <h2 class="subhead">Purchase description</h2>
     <% if (item.purchase_description) { %>
-      <h2 class="subhead">Purchase description</h2>
       <div class="copy-card desc-card"><span class="text"><%= item.purchase_description %></span></div>
+    <% } else { %>
+      <div class="breakdown-row"><span class="muted">—</span></div>
     <% } %>
   </section>
   <section class="panel">
     <% if (customFields.length) { %>
       <h2 class="subhead">Custom fields</h2>
-      <% customFields.forEach((field) => { %>
-        <div class="breakdown-row">
-          <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
-          <span><%= field.value %></span>
-        </div>
-      <% }) %>
+      <%- include('partials/field-rows', { rows: customFields }) %>
     <% } %>
     <% if (locations.length) { %>
       <h2 class="subhead">Stock by location</h2>
@@ -56,12 +50,7 @@
     <% } %>
     <% if (extra.length) { %>
       <h2 class="subhead">More fields</h2>
-      <% extra.forEach((field) => { %>
-        <div class="breakdown-row">
-          <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
-          <span><%= field.value %></span>
-        </div>
-      <% }) %>
+      <%- include('partials/field-rows', { rows: extra }) %>
     <% } %>
     <details class="pair" style="margin-top:16px">
       <summary><span class="pair-title">Full backup record</span></summary>

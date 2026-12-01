@@ -263,14 +263,15 @@ router.get("/erp-items/search", (req, res) => {
 router.get("/erp-items/:id", (req, res) => {
   const item = erp.getItem(req.params.id);
   if (!item) return res.status(404).send("Item not found.");
+  const schema = erp.fieldSchema();
   res.render("erp-item", {
     title: item.name,
     page: "erp",
     item,
-    summary: erp.summaryOf(item),
-    customFields: erp.customFieldsOf(item.raw),
+    summary: erp.summaryOf(item, { keepEmpty: true }),
+    customFields: erp.customFieldsOf(item.raw, { keepEmpty: true, known: schema.custom }),
     locations: erp.locationsOf(item.raw),
-    extra: erp.extraFields(item.raw),
+    extra: erp.extraFields(item.raw, { keepEmpty: true, known: schema.extra }),
     raw: JSON.stringify(item.raw, null, 2),
   });
 });
@@ -297,6 +298,13 @@ function tallyInfo() {
     takenAt: catalogTakenAt(info, "24 Nov 2026"),
   };
 }
+
+const TALLY_SUMMARY_KEYS = [
+  "sku", "part_number", "coo", "group_name", "status", "unit", "rate", "purchase_rate",
+  "stock_on_hand", "hsn_or_sac", "tax_name", "tax_percentage", "product_type", "gst_supply",
+  "item_type", "last_modified_time",
+];
+const TALLY_EXTRA_KEYS = ["supplier", "alt_code", "old_code", "opening_rate", "opening_value", "entered_by"];
 
 function tallyLabels(summary) {
   const labels = { purchase_rate: "Cost price", product_type: "Category", group_name: "Stock group", stock_on_hand: "Opening qty" };
@@ -338,8 +346,8 @@ router.get("/tally-items/:id", (req, res) => {
     title: item.name,
     page: "tally",
     item,
-    summary: tallyLabels(tally.summaryOf(item)),
-    extra: tally.extraFields(item.raw).filter((field) => !["guid", "parent", "category", "base_units", "mailing_name", "aliases", "hsn", "gst_taxability", "igst_rate", "opening_balance", "updated", "is_deleted", "sku", "coo", "gst_supply"].includes(field.key)),
+    summary: tallyLabels(tally.summaryOf(item, { keepEmpty: true, keys: TALLY_SUMMARY_KEYS })),
+    extra: tally.extraFields(item.raw, { keepEmpty: true, known: TALLY_EXTRA_KEYS, closed: true }),
     raw: JSON.stringify(item.raw, null, 2),
   });
 });

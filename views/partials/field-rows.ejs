@@ -1,0 +1,10 @@
+<% rows.forEach((field) => { %>
+  <div class="breakdown-row">
+    <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
+    <% if (field.value === "" || field.value == null) { %>
+      <span class="muted">—</span>
+    <% } else { %>
+      <span><%= field.value %></span>
+    <% } %>
+  </div>
+<% }) %>
