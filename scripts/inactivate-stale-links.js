@@ -82,8 +82,21 @@ function staleItems() {
     if (!ref || tallyIds.has(ref)) continue;
     rows.push({ item_id: row.item_id, name: row.name, ref });
   }
+  tallyDb.close();
+  erpDb.close();
   rows.sort((a, b) => a.name.localeCompare(b.name));
   return rows;
+}
+
+function markLocalInactive(itemId) {
+  const db = new Database(path.join(__dirname, "..", "data", "erp_items.sqlite"));
+  const row = db.prepare("select raw_json from erp_items where item_id = ?").get(itemId);
+  if (row) {
+    const raw = JSON.parse(row.raw_json || "{}");
+    raw.status = "inactive";
+    db.prepare("update erp_items set status = ?, raw_json = ? where item_id = ?").run("inactive", JSON.stringify(raw), itemId);
+  }
+  db.close();
 }
 
 async function main() {
@@ -119,6 +132,7 @@ async function main() {
     }
     if (text(live.status).toLowerCase() === "inactive") {
       already += 1;
+      markLocalInactive(row.item_id);
       console.log("already inactive", row.item_id, row.name);
       continue;
     }
@@ -128,11 +142,12 @@ async function main() {
     });
     if (result.status >= 200 && result.status < 300 && result.body.code === 0) {
       updated += 1;
+      markLocalInactive(row.item_id);
       console.log("inactive", row.item_id, row.name);
     } else {
       failed += 1;
       console.log("failed", row.item_id, result.status, result.body.message || result.body.code);
-      if (updated === 0) break;
+      if (result.status !== 400 && updated === 0) break;
     }
     await sleep(result.status === 429 ? 5000 : 350);
   }

@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <h1 class="page-title">Compare</h1>
-<p class="page-sub">ERP items against the Tally stock master, joined on the Tally id stored in ERP. Prices and other blanks on only one side stay out of the default list.</p>
+<p class="page-sub">Active ERP items against the active Tally stock master, joined on the Tally id stored in ERP. Inactive items stay out of these lists. Prices and other blanks on only one side stay out of the default list.</p>
 <% if (!ready) { %>
   <div class="banner err"><%= loadError || "The ERP or Tally items are not loaded yet." %></div>
 <% } else { %>
