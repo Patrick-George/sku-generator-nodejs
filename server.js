@@ -56,6 +56,8 @@ app.use(pages);
 app.use("/admin", admin);
 
 const books = require("./lib/books");
+const quotes = require("./lib/quotes");
+const orders = require("./lib/orders");
 const erp = require("./lib/erp");
 const tally = require("./lib/tally");
 
@@ -73,6 +75,12 @@ Promise.all([
   }),
   tally.prepare().catch((err) => {
     console.error("Tally items did not load.", err);
+  }),
+  quotes.prepare().catch((err) => {
+    console.error("Quotes backup did not load.", err);
+  }),
+  orders.prepare().catch((err) => {
+    console.error("Purchase orders backup did not load.", err);
   }),
 ]).finally(() => {
   app.listen(port, () => {

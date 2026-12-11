@@ -1,5 +1,6 @@
 <%- include('partials/head') %>
-<p class="page-sub" style="text-align:left;margin-bottom:8px"><a href="/books-items">Books Items</a></p>
+<%- include('partials/books-sections') %>
+<p class="page-sub" style="text-align:left;margin-bottom:8px"><a href="/books-items">Items</a></p>
 <h1 class="page-title" style="text-align:left"><%= item.name %></h1>
 <p class="page-sub" style="text-align:left">Zoho Books item <%= item.item_id %><% if (item.status === 'inactive') { %> · Inactive<% } %></p>
 <div class="tools">

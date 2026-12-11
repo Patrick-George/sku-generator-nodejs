@@ -1,0 +1,5 @@
+<div class="tabs">
+  <a class="btn <%= section === 'items' ? 'primary' : '' %>" href="/books-items">Items<% if (tabs && tabs.items != null) { %> (<%= tabs.items.toLocaleString("en-IN") %>)<% } %></a>
+  <a class="btn <%= section === 'quotes' ? 'primary' : '' %>" href="/books-quotes">Quotes<% if (tabs && tabs.quotes != null) { %> (<%= tabs.quotes.toLocaleString("en-IN") %>)<% } %></a>
+  <a class="btn <%= section === 'orders' ? 'primary' : '' %>" href="/books-orders">Purchase orders<% if (tabs && tabs.orders != null) { %> (<%= tabs.orders.toLocaleString("en-IN") %>)<% } %></a>
+</div>

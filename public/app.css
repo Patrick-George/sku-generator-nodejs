@@ -468,6 +468,10 @@ li { margin: 4px 0; }
 .suggest .empty { display: block; color: var(--muted); }
 .books-table-wrap { overflow-x: auto; }
 .books-table td:nth-child(4), .books-table th:nth-child(4) { text-align: right; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line-desc { display: block; color: var(--muted); font-size: 12px; white-space: pre-wrap; margin-top: 2px; }
+.pre { white-space: pre-wrap; }
+.filters select.wide { max-width: 240px; }
 .raw-json {
   margin: 0;
   padding: 12px 16px 16px;

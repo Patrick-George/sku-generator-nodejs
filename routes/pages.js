@@ -4,6 +4,8 @@ const path = require("path");
 const storage = require("../lib/storage");
 const sku = require("../lib/sku");
 const books = require("../lib/books");
+const quotes = require("../lib/quotes");
+const orders = require("../lib/orders");
 const erp = require("../lib/erp");
 const tally = require("../lib/tally");
 const compare = require("../lib/compare");
@@ -163,6 +165,85 @@ function booksInfo() {
   };
 }
 
+function booksTabs() {
+  const itemCounts = books.counts();
+  const quoteSummary = quotes.summary();
+  const orderSummary = orders.summary();
+  return {
+    items: itemCounts ? itemCounts.total : null,
+    quotes: quoteSummary ? quoteSummary.docs : null,
+    orders: orderSummary ? orderSummary.docs : null,
+  };
+}
+
+function renderDocumentList(req, res, store, options) {
+  const result = store.search(booksQuery(req));
+  const { page: current, ...rest } = result;
+  const span = store.summary();
+  const counts = store.counts();
+  res.render("books-list", {
+    title: "Zoho Books History",
+    page: "books",
+    section: options.section,
+    tabs: booksTabs(),
+    intro: options.intro(span),
+    base: options.base,
+    prefix: options.prefix,
+    placeholder: options.placeholder,
+    nameLabel: "Number",
+    columns: options.columns,
+    empty: options.empty,
+    emptySuggest: options.emptySuggest,
+    statuses: counts ? counts.statuses : [],
+    totalDocs: counts ? counts.total : 0,
+    ready: result.ready,
+    ...rest,
+    current,
+  });
+}
+
+const QUOTE_LIST = {
+  section: "quotes",
+  base: "/books-quotes",
+  prefix: "quotes",
+  placeholder: "Search quote number, customer, item, SKU, or part number",
+  empty: "No quotes match this search.",
+  emptySuggest: "No matching quotes",
+  columns: [
+    { key: "date", label: "Date" },
+    { key: "party", label: "Customer" },
+    { key: "person", label: "Sales person" },
+    { key: "status", label: "Status" },
+    { key: "total", label: "Total", num: true },
+    { key: "lines", label: "Lines", num: true },
+  ],
+  intro(span) {
+    if (!span) return "Past Zoho Books quotes.";
+    return `Past Zoho Books quotes. ${span.docs.toLocaleString("en-IN")} quotes from ${span.from} to ${span.to}.`;
+  },
+};
+
+const ORDER_LIST = {
+  section: "orders",
+  base: "/books-orders",
+  prefix: "orders",
+  placeholder: "Search PO number, vendor, item, SKU, or part number",
+  empty: "No purchase orders match this search.",
+  emptySuggest: "No matching purchase orders",
+  columns: [
+    { key: "date", label: "Date" },
+    { key: "party", label: "Vendor" },
+    { key: "type", label: "Type" },
+    { key: "status", label: "Status" },
+    { key: "total", label: "Total", num: true },
+    { key: "lines", label: "Lines", num: true },
+  ],
+  intro(span) {
+    if (!span) return "Past Zoho Books purchase orders.";
+    return `Past Zoho Books purchase orders. ${span.docs.toLocaleString("en-IN")} orders from ${span.from} to ${span.to}.`;
+  },
+};
+
 router.get("/books-items/suggest", (req, res) => {
   const status = req.query.status || "all";
   const q = req.query.q || "";
@@ -195,6 +276,8 @@ router.get("/books-items/:id", (req, res) => {
   res.render("book-item", {
     title: item.name,
     page: "books",
+    section: "items",
+    tabs: booksTabs(),
     item,
     summary: books.summaryOf(item),
     customFields: books.customFieldsOf(item.raw),
@@ -208,15 +291,75 @@ router.get("/books-items", (req, res) => {
   const result = books.search(booksQuery(req));
   const { page: current, ...rest } = result;
   res.render("books", {
-    title: "Books Items",
+    title: "Zoho Books History",
     ready: result.ready,
     info: booksInfo(),
     counts: books.counts() || { total: 0, active: 0, inactive: 0 },
     money: (value) => books.formatValue("rate", value),
+    section: "items",
+    tabs: booksTabs(),
     ...rest,
     current,
     page: "books",
   });
+});
+
+router.get("/books-quotes/suggest", (req, res) => {
+  const q = req.query.q || "";
+  if (!String(q).trim()) return res.json({ rows: [] });
+  res.json({ rows: quotes.suggest(q, req.query.status || "all") });
+});
+
+router.get("/books-quotes/search", (req, res) => {
+  res.json(quotes.search(booksQuery(req)));
+});
+
+router.get("/books-quotes/:id", (req, res) => {
+  if (!quotes.isReady()) return res.status(503).send(quotes.error() || "Quotes backup is not loaded.");
+  const doc = quotes.present(req.params.id);
+  if (!doc) return res.status(404).send("Quote not found.");
+  res.render("book-doc", {
+    title: doc.number,
+    page: "books",
+    section: "quotes",
+    tabs: booksTabs(),
+    listHref: "/books-quotes",
+    listLabel: "Quotes",
+    doc,
+  });
+});
+
+router.get("/books-quotes", (req, res) => {
+  renderDocumentList(req, res, quotes, QUOTE_LIST);
+});
+
+router.get("/books-orders/suggest", (req, res) => {
+  const q = req.query.q || "";
+  if (!String(q).trim()) return res.json({ rows: [] });
+  res.json({ rows: orders.suggest(q, req.query.status || "all") });
+});
+
+router.get("/books-orders/search", (req, res) => {
+  res.json(orders.search(booksQuery(req)));
+});
+
+router.get("/books-orders/:id", (req, res) => {
+  if (!orders.isReady()) return res.status(503).send(orders.error() || "Purchase orders backup is not loaded.");
+  const doc = orders.present(req.params.id);
+  if (!doc) return res.status(404).send("Purchase order not found.");
+  res.render("book-doc", {
+    title: doc.number,
+    page: "books",
+    section: "orders",
+    tabs: booksTabs(),
+    listHref: "/books-orders",
+    listLabel: "Purchase orders",
+    doc,
+  });
+});
+
+router.get("/books-orders", (req, res) => {
+  renderDocumentList(req, res, orders, ORDER_LIST);
 });
 
 function catalogTakenAt(info, fallback) {

@@ -82,6 +82,9 @@ document.querySelectorAll("[data-catalog]").forEach((catalogForm) => {
   }
 
   const columns = (catalogForm.dataset.columns || "sku,part_number,rate,unit,status").split(",");
+  const numeric = new Set((catalogForm.dataset.numeric || "").split(",").filter(Boolean));
+  const emptyText = catalogForm.dataset.empty || "No items match this search.";
+  const suggestEmpty = catalogForm.dataset.emptySuggest || "No matching items";
 
   function cellText(row, key) {
     if (key === "rate") return moneyCell(row.rate_label);
@@ -95,7 +98,7 @@ document.querySelectorAll("[data-catalog]").forEach((catalogForm) => {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
       td.colSpan = columns.length + 1;
-      td.textContent = "No items match this search.";
+      td.textContent = emptyText;
       tr.appendChild(td);
       tbody.appendChild(tr);
     }
@@ -110,7 +113,8 @@ document.querySelectorAll("[data-catalog]").forEach((catalogForm) => {
       columns.forEach((key) => {
         const td = document.createElement("td");
         td.textContent = cellText(row, key);
-        if (key === "status" && row.status === "inactive") td.className = "muted";
+        if (numeric.has(key)) td.classList.add("num");
+        if (key === "status" && row.status === "inactive") td.classList.add("muted");
         tr.appendChild(td);
       });
       tbody.appendChild(tr);
@@ -154,7 +158,7 @@ document.querySelectorAll("[data-catalog]").forEach((catalogForm) => {
     if (!rows.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "No matching items";
+      empty.textContent = suggestEmpty;
       suggest.appendChild(empty);
       suggest.hidden = false;
       return;

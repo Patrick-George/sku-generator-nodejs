@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+<h1 class="page-title">Zoho Books History</h1>
+<%- include('partials/books-sections') %>
+<p class="page-sub"><%= intro %></p>
+<% if (!ready) { %>
+  <div class="banner err"><%= loadError || "This backup is not loaded yet." %></div>
+<% } else { %>
+  <form id="<%= prefix %>-search" data-catalog="<%= base %>" data-prefix="<%= prefix %>" data-columns="<%= columns.map((col) => col.key).join(',') %>" data-numeric="<%= columns.filter((col) => col.num).map((col) => col.key).join(',') %>" data-empty="<%= empty %>" data-empty-suggest="<%= emptySuggest %>" method="get" action="<%= base %>" class="filters">
+    <div class="suggest-wrap grow">
+      <input id="<%= prefix %>-q" name="q" value="<%= q %>" placeholder="<%= placeholder %>" autocomplete="off" autofocus>
+      <div id="<%= prefix %>-suggest" class="suggest" hidden></div>
+    </div>
+    <select name="status" id="<%= prefix %>-status" class="wide">
+      <option value="all" <%= status === 'all' ? 'selected' : '' %>>All (<%= totalDocs.toLocaleString("en-IN") %>)</option>
+      <% statuses.forEach((item) => { %>
+        <option value="<%= item.value %>" <%= status === item.value ? 'selected' : '' %>><%= item.label %> (<%= item.count.toLocaleString("en-IN") %>)</option>
+      <% }) %>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <p class="muted" id="<%= prefix %>-count">Showing <%= rows.length ? ((current - 1) * pageSize + 1) + '–' + ((current - 1) * pageSize + rows.length) : '0' %> of <%= total %><% if (q) { %> for “<%= q %>”<% } %></p>
+  <div class="books-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><%= nameLabel %></th>
+          <% columns.forEach((col) => { %>
+            <th class="<%= col.num ? 'num' : '' %>"><%= col.label %></th>
+          <% }) %>
+        </tr>
+      </thead>
+      <tbody id="<%= prefix %>-rows">
+        <% if (!rows.length) { %>
+          <tr><td colspan="<%= columns.length + 1 %>"><%= empty %></td></tr>
+        <% } %>
+        <% rows.forEach((row) => { %>
+          <tr>
+            <td><a href="<%= base %>/<%= row.item_id %>"><%= row.name %></a></td>
+            <% columns.forEach((col) => { %>
+              <td class="<%= col.num ? 'num' : '' %>"><%= row[col.key] || "—" %></td>
+            <% }) %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="tools" id="<%= prefix %>-pager" style="margin-top:14px">
+    <% if (current > 1) { %>
+      <a class="btn" href="<%= base %>?q=<%= encodeURIComponent(q) %>&status=<%= encodeURIComponent(status) %>&page=<%= current - 1 %>">Previous</a>
+    <% } %>
+    <span class="muted">Page <%= current %> of <%= pages %></span>
+    <% if (current < pages) { %>
+      <a class="btn" href="<%= base %>?q=<%= encodeURIComponent(q) %>&status=<%= encodeURIComponent(status) %>&page=<%= current + 1 %>">Next</a>
+    <% } %>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

@@ -1,6 +1,7 @@
 <%- include('partials/head') %>
-<h1 class="page-title">Books Items</h1>
-<p class="page-sub">Zoho Books backup for <%= info.organization %>. Taken <%= info.takenAt %>. This copy stays in the app after Books is closed.</p>
+<h1 class="page-title">Zoho Books History</h1>
+<%- include('partials/books-sections') %>
+<p class="page-sub">Zoho Books items for <%= info.organization %>. Taken <%= info.takenAt %>. This copy stays in the app after Books is closed.</p>
 <% if (!ready) { %>
   <div class="banner err"><%= loadError || "The Books item backup is not loaded yet." %></div>
 <% } else { %>

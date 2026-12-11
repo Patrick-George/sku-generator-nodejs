@@ -1,0 +1,81 @@
+<%- include('partials/head') %>
+<%- include('partials/books-sections') %>
+<p class="page-sub" style="text-align:left;margin-bottom:8px"><a href="<%= listHref %>"><%= listLabel %></a></p>
+<h1 class="page-title" style="text-align:left"><%= doc.number %></h1>
+<p class="page-sub" style="text-align:left"><%= doc.party %><% if (doc.party) { %> · <% } %><%= doc.lines.length %> line<%= doc.lines.length === 1 ? '' : 's' %></p>
+<div class="tools">
+  <button type="button" class="copy-card code-card" data-copy="<%= doc.number %>" style="width:auto"><span class="text"><%= doc.number %></span><small>Copy number</small></button>
+</div>
+<% if (doc.blocks.length) { %>
+  <div class="layout">
+    <section class="panel">
+      <h2 class="subhead"><%= section === 'orders' ? 'Purchase order' : 'Quote' %></h2>
+      <% doc.summary.forEach((field) => { %>
+        <div class="breakdown-row">
+          <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
+          <span><%= field.value %></span>
+        </div>
+      <% }) %>
+    </section>
+    <section class="panel">
+      <% doc.blocks.forEach((block) => { %>
+        <h2 class="subhead"><%= block.label %></h2>
+        <div class="copy-card desc-card"><span class="text pre"><%= block.text %></span></div>
+      <% }) %>
+    </section>
+  </div>
+<% } else { %>
+  <section class="panel">
+    <h2 class="subhead"><%= section === 'orders' ? 'Purchase order' : 'Quote' %></h2>
+    <% doc.summary.forEach((field) => { %>
+      <div class="breakdown-row">
+        <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
+        <span><%= field.value %></span>
+      </div>
+    <% }) %>
+  </section>
+<% } %>
+<h2 class="subhead">Line items</h2>
+<div class="books-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>SKU</th>
+        <th>Part #</th>
+        <% if (section === 'orders') { %>
+          <th class="num">Ordered</th>
+          <th class="num">Received</th>
+          <th class="num">Billed</th>
+        <% } else { %>
+          <th class="num">Qty</th>
+        <% } %>
+        <th>Unit</th>
+        <th class="num">Price</th>
+        <th>Tax</th>
+        <th class="num">Line total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% doc.lines.forEach((line) => { %>
+        <tr>
+          <td><%= line.name %><% if (line.desc) { %><span class="line-desc"><%= line.desc %></span><% } %></td>
+          <td><%= line.sku %></td>
+          <td><%= line.part %></td>
+          <% if (section === 'orders') { %>
+            <td class="num"><%= line.ordered %><% if (line.cancelled) { %><span class="line-desc">Cancelled <%= line.cancelled %></span><% } %></td>
+            <td class="num"><%= line.received %></td>
+            <td class="num"><%= line.billed %></td>
+          <% } else { %>
+            <td class="num"><%= line.qty %></td>
+          <% } %>
+          <td><%= line.unit %></td>
+          <td class="num"><%= line.price %></td>
+          <td><%= line.tax %></td>
+          <td class="num"><%= line.total %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/foot') %>
