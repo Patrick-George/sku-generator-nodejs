@@ -25,6 +25,9 @@
     <a class="item <%= page === 'tally' ? 'active' : '' %>" href="/tally-items">Tally Items</a>
     <a class="item <%= page === 'compare' ? 'active' : '' %>" href="/compare">Compare</a>
     <hr>
+    <% if (catalogOpen) { %>
+      <form method="post" action="/catalog-lock"><button class="item" type="submit">Lock catalogs</button></form>
+    <% } %>
     <% if (admin) { %>
       <a class="item <%= page === 'admin' ? 'active' : '' %>" href="/admin">Settings</a>
       <form method="post" action="/logout"><button class="item" type="submit">Log out</button></form>
