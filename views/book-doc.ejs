@@ -9,7 +9,7 @@
 <% if (doc.blocks.length) { %>
   <div class="layout">
     <section class="panel">
-      <h2 class="subhead"><%= section === 'orders' ? 'Purchase order' : 'Quote' %></h2>
+      <h2 class="subhead"><%= section === 'orders' ? 'Purchase order' : section === 'sales' ? 'Sales order' : 'Quote' %></h2>
       <% doc.summary.forEach((field) => { %>
         <div class="breakdown-row">
           <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
@@ -26,7 +26,7 @@
   </div>
 <% } else { %>
   <section class="panel">
-    <h2 class="subhead"><%= section === 'orders' ? 'Purchase order' : 'Quote' %></h2>
+    <h2 class="subhead"><%= section === 'orders' ? 'Purchase order' : section === 'sales' ? 'Sales order' : 'Quote' %></h2>
     <% doc.summary.forEach((field) => { %>
       <div class="breakdown-row">
         <span style="min-width:180px;color:var(--label)"><%= field.label %></span>
@@ -47,6 +47,9 @@
           <th class="num">Ordered</th>
           <th class="num">Received</th>
           <th class="num">Billed</th>
+        <% } else if (section === 'sales') { %>
+          <th class="num">Ordered</th>
+          <th class="num">Invoiced</th>
         <% } else { %>
           <th class="num">Qty</th>
         <% } %>
@@ -66,6 +69,9 @@
             <td class="num"><%= line.ordered %><% if (line.cancelled) { %><span class="line-desc">Cancelled <%= line.cancelled %></span><% } %></td>
             <td class="num"><%= line.received %></td>
             <td class="num"><%= line.billed %></td>
+          <% } else if (section === 'sales') { %>
+            <td class="num"><%= line.ordered %><% if (line.cancelled) { %><span class="line-desc">Cancelled <%= line.cancelled %></span><% } %></td>
+            <td class="num"><%= line.invoiced %></td>
           <% } else { %>
             <td class="num"><%= line.qty %></td>
           <% } %>

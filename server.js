@@ -27,7 +27,7 @@ app.use(session({
 }));
 
 const CATALOG_UNLOCK_MS = 12 * 60 * 60 * 1000;
-const CATALOG_PREFIXES = ["/books-items", "/books-quotes", "/books-orders", "/erp-items", "/tally-items", "/compare"];
+const CATALOG_PREFIXES = ["/books-items", "/books-quotes", "/books-sales", "/books-orders", "/erp-items", "/tally-items", "/compare"];
 
 function catalogOpen(req) {
   return Boolean(req.session.catalogUntil && req.session.catalogUntil > Date.now());
@@ -123,6 +123,7 @@ app.use("/admin", admin);
 const books = require("./lib/books");
 const quotes = require("./lib/quotes");
 const orders = require("./lib/orders");
+const salesOrders = require("./lib/sales-orders");
 const erp = require("./lib/erp");
 const tally = require("./lib/tally");
 
@@ -146,6 +147,9 @@ Promise.all([
   }),
   orders.prepare().catch((err) => {
     console.error("Purchase orders backup did not load.", err);
+  }),
+  salesOrders.prepare().catch((err) => {
+    console.error("Sales orders backup did not load.", err);
   }),
 ]).finally(() => {
   app.listen(port, () => {

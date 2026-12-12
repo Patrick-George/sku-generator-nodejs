@@ -6,6 +6,7 @@ const sku = require("../lib/sku");
 const books = require("../lib/books");
 const quotes = require("../lib/quotes");
 const orders = require("../lib/orders");
+const salesOrders = require("../lib/sales-orders");
 const erp = require("../lib/erp");
 const tally = require("../lib/tally");
 const compare = require("../lib/compare");
@@ -169,9 +170,11 @@ function booksTabs() {
   const itemCounts = books.counts();
   const quoteSummary = quotes.summary();
   const orderSummary = orders.summary();
+  const salesSummary = salesOrders.summary();
   return {
     items: itemCounts ? itemCounts.total : null,
     quotes: quoteSummary ? quoteSummary.docs : null,
+    sales: salesSummary ? salesSummary.docs : null,
     orders: orderSummary ? orderSummary.docs : null,
   };
 }
@@ -221,6 +224,28 @@ const QUOTE_LIST = {
   intro(span) {
     if (!span) return "Past Zoho Books quotes.";
     return `Past Zoho Books quotes. ${span.docs.toLocaleString("en-IN")} quotes from ${span.from} to ${span.to}.`;
+  },
+};
+
+const SALES_LIST = {
+  section: "sales",
+  base: "/books-sales",
+  prefix: "sales",
+  placeholder: "Search order number, customer, item, SKU, part number, or type",
+  empty: "No sales orders match this search.",
+  emptySuggest: "No matching sales orders",
+  columns: [
+    { key: "date", label: "Date" },
+    { key: "party", label: "Customer" },
+    { key: "type", label: "Type" },
+    { key: "person", label: "Sales person" },
+    { key: "status", label: "Status" },
+    { key: "total", label: "Total", num: true },
+    { key: "lines", label: "Lines", num: true },
+  ],
+  intro(span) {
+    if (!span) return "Past Zoho Books sales orders.";
+    return `Past Zoho Books sales orders. ${span.docs.toLocaleString("en-IN")} orders from ${span.from} to ${span.to}.`;
   },
 };
 
@@ -361,6 +386,35 @@ router.get("/books-orders/:id", (req, res) => {
 
 router.get("/books-orders", (req, res) => {
   renderDocumentList(req, res, orders, ORDER_LIST);
+});
+
+router.get("/books-sales/suggest", (req, res) => {
+  const q = req.query.q || "";
+  if (!String(q).trim()) return res.json({ rows: [] });
+  res.json({ rows: salesOrders.suggest(q, req.query.status || "all") });
+});
+
+router.get("/books-sales/search", (req, res) => {
+  res.json(salesOrders.search(booksQuery(req)));
+});
+
+router.get("/books-sales/:id", (req, res) => {
+  if (!salesOrders.isReady()) return res.status(503).send(salesOrders.error() || "Sales orders backup is not loaded.");
+  const doc = salesOrders.present(req.params.id);
+  if (!doc) return res.status(404).send("Sales order not found.");
+  res.render("book-doc", {
+    title: doc.number,
+    page: "books",
+    section: "sales",
+    tabs: booksTabs(),
+    listHref: "/books-sales",
+    listLabel: "Sales orders",
+    doc,
+  });
+});
+
+router.get("/books-sales", (req, res) => {
+  renderDocumentList(req, res, salesOrders, SALES_LIST);
 });
 
 function catalogTakenAt(info, fallback) {
